@@ -35,3 +35,33 @@ export function loadLastName(): string {
 export function saveLastName(name: string): void {
   localStorage.setItem('parlor:lastName', name);
 }
+
+/**
+ * Duo Space identity is long-lived (streaks span weeks), so unlike room
+ * sessions it lives in localStorage, keyed per space slug.
+ */
+export interface SpaceIdentity {
+  playerId: string;
+  name: string;
+}
+
+const spaceKey = (slug: string) => `parlor:space:${slug}`;
+
+export function loadSpaceIdentity(slug: string): SpaceIdentity | null {
+  try {
+    const raw = localStorage.getItem(spaceKey(slug));
+    return raw ? (JSON.parse(raw) as SpaceIdentity) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSpaceIdentity(slug: string, identity: SpaceIdentity): void {
+  localStorage.setItem(spaceKey(slug), JSON.stringify(identity));
+  localStorage.setItem('parlor:lastSpace', slug);
+}
+
+/** The space this browser most recently joined — reused instead of creating new ones. */
+export function loadLastSpace(): string | null {
+  return localStorage.getItem('parlor:lastSpace');
+}

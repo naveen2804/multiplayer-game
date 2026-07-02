@@ -29,7 +29,7 @@ export const GAMES: GameManifest[] = [
     minPlayers: 2,
     maxPlayers: 2,
     tags: ['couple-friendly', 'deep'],
-    availability: 'coming-soon',
+    availability: 'available',
     hue: 258,
   },
 ];

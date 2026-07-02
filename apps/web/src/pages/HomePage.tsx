@@ -4,11 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import type { GameManifest } from '@parlor/shared';
 import { APP_NAME } from '@parlor/shared';
 import { GAMES } from '@parlor/games';
+import { api, ApiError } from '../lib/api';
 import { Button } from '../components/Button';
 import { GameCard } from '../components/GameCard';
 import { NameDialog } from '../components/NameDialog';
 import { TextInput } from '../components/TextInput';
-import { saveSession } from '../lib/session';
+import { loadLastSpace, saveSession } from '../lib/session';
 import { getSocket } from '../lib/socket';
 
 export function HomePage() {
@@ -17,6 +18,7 @@ export function HomePage() {
   const [joinCode, setJoinCode] = useState('');
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [asyncError, setAsyncError] = useState<string | null>(null);
 
   const createRoom = (name: string) => {
     if (!selectedGame) return;
@@ -31,6 +33,30 @@ export function HomePage() {
         setCreateError('Could not reach the server — is it running?');
       }
     });
+  };
+
+  const onPlay = async (game: GameManifest) => {
+    if (game.mode === 'realtime') {
+      setSelectedGame(game);
+      return;
+    }
+    // Async games live in a Duo Space: reuse this browser's space, else create.
+    setAsyncError(null);
+    const existing = loadLastSpace();
+    if (existing) {
+      navigate(`/space/${existing}`);
+      return;
+    }
+    try {
+      const { slug } = await api.createSpace();
+      navigate(`/space/${slug}`);
+    } catch (e) {
+      setAsyncError(
+        e instanceof ApiError && e.code === 'DB_NOT_CONFIGURED'
+          ? 'Closer needs the database set up — see the README (DATABASE_URL).'
+          : 'Could not reach the server — is it running?'
+      );
+    }
   };
 
   return (
@@ -82,9 +108,10 @@ export function HomePage() {
 
       <section className="mt-16 grid gap-6 sm:grid-cols-2">
         {GAMES.map((game, i) => (
-          <GameCard key={game.id} game={game} index={i} onPlay={setSelectedGame} />
+          <GameCard key={game.id} game={game} index={i} onPlay={(g) => void onPlay(g)} />
         ))}
       </section>
+      {asyncError && <p className="mt-4 text-center text-sm text-ember">{asyncError}</p>}
 
       <NameDialog
         open={selectedGame !== null}

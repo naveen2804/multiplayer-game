@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { GameClientProps } from '../client';
+import { sfx, unlockAudioOnGesture } from '../sfx';
 import { MINDMELD_ACTIONS, MINDMELD_TIMINGS, type MindmeldState } from './types';
 
 /** Ticks while `active`, so countdowns/timers re-render smoothly. */
@@ -64,7 +65,8 @@ export default function MindmeldGame({ socket, room, playerId }: GameClientProps
   const [state, setState] = useState<MindmeldState | null>(null);
   const [draft, setDraft] = useState('');
   const [locked, setLocked] = useState(false);
-  const confettiRound = useRef(0);
+  const revealedRound = useRef(0);
+  const prevPhase = useRef<string | null>(null);
 
   const partner = room.players.find((p) => p.id !== playerId);
 
@@ -72,30 +74,48 @@ export default function MindmeldGame({ socket, room, playerId }: GameClientProps
     const onState = (s: unknown) => setState(s as MindmeldState);
     socket.on('game:state', onState);
     socket.emit('game:sync'); // catch up if the start broadcast beat the mount
+    const removeUnlock = unlockAudioOnGesture(); // audio needs a first user gesture
     return () => {
       socket.off('game:state', onState);
+      removeUnlock();
     };
   }, [socket]);
 
-  // Reset local input at the start of each round; fire confetti on a match.
+  // Phase side-effects: reset input each round; confetti + sound on reveal; game-over jingle.
   useEffect(() => {
     if (!state) return;
     if (state.phase === 'countdown') {
       setDraft('');
       setLocked(false);
     }
-    if (state.phase === 'reveal' && state.current?.matched && confettiRound.current !== state.round) {
-      confettiRound.current = state.round;
-      confetti({
-        particleCount: 90,
-        spread: 75,
-        origin: { y: 0.6 },
-        colors: ['#6ee7c7', '#ff5d4d', '#a78bfa', '#f6f1e7'],
-      });
+    if (state.phase === 'reveal' && state.current && revealedRound.current !== state.round) {
+      revealedRound.current = state.round;
+      if (state.current.matched) {
+        sfx.meld();
+        confetti({
+          particleCount: 90,
+          spread: 75,
+          origin: { y: 0.6 },
+          colors: ['#6ee7c7', '#ff5d4d', '#a78bfa', '#f6f1e7'],
+        });
+      } else {
+        sfx.noMatch();
+      }
     }
+    if (state.phase === 'gameover' && prevPhase.current !== 'gameover') {
+      sfx.gameOver();
+    }
+    prevPhase.current = state.phase;
   }, [state]);
 
   const now = useNow(state?.phase === 'countdown');
+
+  // A quiet tick on each countdown beat.
+  const countdownSecond =
+    state?.phase === 'countdown' ? Math.ceil(Math.max(0, state.phaseEndsAt - now) / 1000) : 0;
+  useEffect(() => {
+    if (countdownSecond > 0) sfx.tick();
+  }, [countdownSecond]);
 
   if (!state) {
     return (
@@ -113,6 +133,7 @@ export default function MindmeldGame({ socket, room, playerId }: GameClientProps
     const text = draft.trim();
     if (!text || locked) return;
     setLocked(true);
+    sfx.lockIn();
     socket.emit('game:action', { type: MINDMELD_ACTIONS.answer, payload: { text } });
   };
 

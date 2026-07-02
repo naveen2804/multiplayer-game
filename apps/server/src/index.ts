@@ -1,3 +1,4 @@
+import './env.js'; // must stay first — see env.ts
 import { createServer } from 'node:http';
 import cors from 'cors';
 import express from 'express';
@@ -10,6 +11,8 @@ import type {
 } from '@parlor/shared';
 import { GAMES } from '@parlor/games';
 import { getSessionFactory, type GameSession } from '@parlor/games/server';
+import { closerRouter } from './closer.js';
+import { migrate, sql } from './db.js';
 import { RoomManager } from './roomManager.js';
 
 const PORT = Number(process.env.PORT ?? 3001);
@@ -20,12 +23,22 @@ app.use(cors({ origin: CORS_ORIGIN }));
 app.use(express.json());
 
 app.get('/health', (_req, res) => {
-  res.json({ ok: true, rooms: rooms.roomCount, uptime: process.uptime() });
+  res.json({ ok: true, rooms: rooms.roomCount, db: sql !== null, uptime: process.uptime() });
 });
 
 app.get('/api/games', (_req, res) => {
   res.json(GAMES);
 });
+
+app.use('/api', closerRouter);
+
+// JSON error responses for anything the async route wrapper catches.
+app.use(
+  (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    console.error('[parlor] api error:', err);
+    res.status(500).json({ error: 'INTERNAL' });
+  }
+);
 
 const httpServer = createServer(app);
 const io = new Server<
@@ -143,6 +156,15 @@ io.on('connection', (socket) => {
   });
 });
 
-httpServer.listen(PORT, () => {
-  console.log(`[parlor] server listening on http://localhost:${PORT}`);
-});
+migrate()
+  .then(() => {
+    if (sql) console.log('[parlor] database connected, schema ready');
+    else console.log('[parlor] no DATABASE_URL — async games (Closer) disabled');
+    httpServer.listen(PORT, () => {
+      console.log(`[parlor] server listening on http://localhost:${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error('[parlor] database migration failed:', err);
+    process.exit(1);
+  });
