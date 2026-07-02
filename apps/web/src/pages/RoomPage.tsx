@@ -1,14 +1,45 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { JoinErrorCode, Room } from '@parlor/shared';
 import { getGame } from '@parlor/games';
+import { getGameComponent } from '@parlor/games/client';
 import { Button } from '../components/Button';
 import { CodeTiles } from '../components/CodeTiles';
 import { NameDialog } from '../components/NameDialog';
 import { EmptySeat, PlayerBadge } from '../components/PlayerBadge';
 import { clearSession, loadSession, saveSession } from '../lib/session';
 import { getSocket } from '../lib/socket';
+
+function GameSurface({
+  gameId,
+  room,
+  playerId,
+}: {
+  gameId: string;
+  room: Room;
+  playerId: string;
+}) {
+  const GameComponent = getGameComponent(gameId);
+  if (!GameComponent) {
+    return <p className="text-cream-dim">This game has no client yet — coming soon.</p>;
+  }
+  return (
+    <Suspense
+      fallback={
+        <motion.p
+          animate={{ opacity: [0.4, 1, 0.4] }}
+          transition={{ duration: 1.6, repeat: Infinity }}
+          className="text-cream-dim"
+        >
+          loading the game…
+        </motion.p>
+      }
+    >
+      <GameComponent socket={getSocket()} room={room} playerId={playerId} />
+    </Suspense>
+  );
+}
 
 const JOIN_ERRORS: Record<JoinErrorCode, string> = {
   ROOM_NOT_FOUND: 'That room does not exist (or has closed).',
@@ -197,22 +228,8 @@ export function RoomPage() {
             </>
           )}
 
-          {room.status === 'playing' && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ type: 'spring', stiffness: 160, damping: 20 }}
-              className="w-full max-w-lg rounded-3xl border border-ink-700 bg-ink-900/70 p-10 backdrop-blur-md"
-            >
-              <p className="text-4xl">🎮</p>
-              <h2 className="mt-4 font-display text-2xl font-semibold">
-                {game.name} lives here next
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-cream-dim">
-                The platform routed {room.players.length} players into the game surface — this
-                panel is where the {game.name} component mounts in Phase 2.
-              </p>
-            </motion.div>
+          {room.status === 'playing' && playerId && (
+            <GameSurface gameId={room.gameId} room={room} playerId={playerId} />
           )}
         </div>
       )}

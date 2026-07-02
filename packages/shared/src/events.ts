@@ -28,6 +28,8 @@ export interface ClientToServerEvents {
   'room:leave': () => void;
   'room:start': (ack: (res: RoomAck) => void) => void;
   'game:action': (action: GameAction) => void;
+  /** Ask the server to re-send this player's current game state (e.g. on mount). */
+  'game:sync': () => void;
 }
 
 export interface ServerToClientEvents {

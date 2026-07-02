@@ -22,7 +22,8 @@ export class RoomManager {
   private rooms = new Map<string, Room>();
   private lastSeenAllDisconnected = new Map<string, number>();
 
-  constructor() {
+  /** Fires whenever a room ceases to exist, so callers can clean up sessions. */
+  constructor(private onRoomRemoved?: (code: string) => void) {
     setInterval(() => this.sweepAbandoned(), SWEEP_INTERVAL_MS).unref();
   }
 
@@ -118,6 +119,7 @@ export class RoomManager {
     if (room.players.length === 0) {
       this.rooms.delete(room.code);
       this.lastSeenAllDisconnected.delete(room.code);
+      this.onRoomRemoved?.(room.code);
       return undefined;
     }
     if (room.hostId === playerId) room.hostId = room.players[0].id;
@@ -142,6 +144,7 @@ export class RoomManager {
       if (now - since > ABANDONED_ROOM_TTL_MS) {
         this.rooms.delete(code);
         this.lastSeenAllDisconnected.delete(code);
+        this.onRoomRemoved?.(code);
       }
     }
   }
