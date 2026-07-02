@@ -20,6 +20,19 @@ export const GAMES: GameManifest[] = [
     hue: 8,
   },
   {
+    id: 'twokeys',
+    name: 'Two Keys',
+    tagline: 'Two places. One way home.',
+    description:
+      'A storm, a lighthouse, and a little boat called the Petrel. One of you keeps the light and holds the charts; the other is out on the water and sees what the sea shows. You can only get home by talking. A story in chapters — your choices are remembered.',
+    mode: 'realtime',
+    minPlayers: 2,
+    maxPlayers: 2,
+    tags: ['couple-friendly', 'creative', 'deep'],
+    availability: 'available',
+    hue: 195,
+  },
+  {
     id: 'closer',
     name: 'Closer',
     tagline: 'One question a day. Both of you.',

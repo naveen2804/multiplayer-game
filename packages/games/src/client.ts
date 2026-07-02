@@ -12,6 +12,7 @@ export interface GameClientProps {
 
 const CLIENT_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<GameClientProps>>> = {
   mindmeld: lazy(() => import('./mindmeld/MindmeldGame')),
+  twokeys: lazy(() => import('./twokeys/TwoKeysGame')),
 };
 
 export function getGameComponent(
