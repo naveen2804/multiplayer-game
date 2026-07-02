@@ -9,10 +9,9 @@ let socket: AppSocket | null = null;
 /** Lazily-created singleton socket, shared across pages. */
 export function getSocket(): AppSocket {
   if (!socket) {
-    socket = io(SERVER_URL, {
-      transports: ['websocket'],
-      reconnectionDelayMax: 5000,
-    });
+    const opts = { transports: ['websocket'] as ['websocket'], reconnectionDelayMax: 5000 };
+    // Empty SERVER_URL = connect to the page's own origin (dev proxy).
+    socket = SERVER_URL ? io(SERVER_URL, opts) : io(opts);
   }
   return socket;
 }

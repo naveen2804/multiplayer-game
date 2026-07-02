@@ -1,11 +1,11 @@
 /**
- * Backend URL. Explicit VITE_SERVER_URL wins; otherwise assume the server
- * runs on port 3001 of whatever host served this page. That makes two-device
- * play on the same network work with zero config: a phone opening
- * http://192.168.1.20:5173 automatically talks to http://192.168.1.20:3001.
+ * Backend URL. Empty string = same origin as the page: in dev the Vite server
+ * proxies /api, /health and /socket.io to the game server (vite.config.ts),
+ * so one URL — localhost, LAN IP, or a single ngrok tunnel — carries
+ * everything. Set VITE_SERVER_URL only when the backend lives elsewhere
+ * (e.g. the production Render deployment).
  */
-export const SERVER_URL: string =
-  import.meta.env.VITE_SERVER_URL ?? `http://${window.location.hostname}:3001`;
+export const SERVER_URL: string = import.meta.env.VITE_SERVER_URL ?? '';
 
 export class ApiError extends Error {
   constructor(
