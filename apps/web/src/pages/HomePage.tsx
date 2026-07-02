@@ -69,15 +69,14 @@ export function HomePage() {
       >
         <p className="text-sm tracking-[0.35em] text-cream-dim uppercase">{APP_NAME}</p>
         <h1 className="mx-auto mt-4 max-w-2xl font-display text-5xl leading-tight font-semibold text-balance sm:text-6xl">
-          Little games for the{' '}
+          Little games to play{' '}
           <span className="bg-gradient-to-r from-ember via-[hsl(28,95%,62%)] to-lilac bg-clip-text text-transparent italic">
-            two
-          </span>{' '}
-          of you
+            together
+          </span>
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-lg text-cream-dim">
-          Pick a game, send one link, play together — across the room or across the world. No
-          accounts, no installs.
+          Pick a game, share one link — a friend, a partner, soon a whole group. Across the room
+          or across the world. No accounts, no installs.
         </p>
       </motion.header>
 
@@ -116,7 +115,7 @@ export function HomePage() {
       <NameDialog
         open={selectedGame !== null}
         title={selectedGame ? `Host ${selectedGame.name}` : ''}
-        subtitle="You'll get a code to send to your person."
+        subtitle="You'll get a code the other player can join with."
         cta="Create room"
         busy={creating}
         error={createError}

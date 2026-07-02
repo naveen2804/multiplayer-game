@@ -150,7 +150,7 @@ export default function TwoKeysGame({ socket, room, playerId }: GameClientProps)
         </motion.p>
         <h2 className="font-display text-4xl font-semibold">The light held.</h2>
         <p className="leading-relaxed text-cream-dim">
-          {CHAPTER_ONE.title} took the two of you{' '}
+          {CHAPTER_ONE.title} took you both{' '}
           <span className="text-cream">{mins} minute{mins === 1 ? '' : 's'}</span> and the Petrel
           came home{' '}
           <span className="text-cream">

@@ -3,7 +3,7 @@ export const APP_NAME = 'Parlor';
 
 export type GameMode = 'realtime' | 'async';
 
-export type GameTag = 'couple-friendly' | 'party' | 'quick' | 'creative' | 'deep';
+export type GameTag = 'duo' | 'party' | 'quick' | 'creative' | 'deep';
 
 export type GameAvailability = 'available' | 'coming-soon';
 

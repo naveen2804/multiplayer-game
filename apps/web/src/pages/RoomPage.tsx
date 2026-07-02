@@ -212,11 +212,11 @@ export function RoomPage() {
               {isHost ? (
                 <div className="flex flex-col items-center gap-2">
                   <Button disabled={!canStart} onClick={startGame}>
-                    {canStart ? `Start ${game.name}` : 'Waiting for your person…'}
+                    {canStart ? `Start ${game.name}` : 'Waiting for players…'}
                   </Button>
                   {!canStart && (
                     <p className="text-xs text-cream-dim">
-                      send them the invite link — the room fills in live
+                      share the invite link — the room fills in live
                     </p>
                   )}
                 </div>

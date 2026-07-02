@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import type { GameManifest } from '@parlor/shared';
 
 const TAG_LABELS: Record<string, string> = {
-  'couple-friendly': 'couple-friendly',
+  duo: 'for two',
   party: 'party',
   quick: 'quick',
   creative: 'creative',

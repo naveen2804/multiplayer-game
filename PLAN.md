@@ -1,6 +1,6 @@
 # Multiplayer Games — Plan
 
-A multiplayer game platform for small groups (2–5 players) to play together online. The original spark was playing games with a long-distance partner, so couple-friendly games are a core category — but the platform itself is general-purpose, built to hold party/group games too, not branded around couples. Browser-first, mobile-adaptable, visually distinctive (not generic "vanilla" UI), plugin-style architecture so new games are cheap to add.
+A multiplayer game platform for small groups (2–5 players) to play together online. The original spark was playing games long-distance with one other person, so close two-player games are a core category — but the platform itself is general-purpose (friends, partners, siblings, groups) and its content and branding must stay relationship-neutral. Browser-first, mobile-adaptable, visually distinctive (not generic "vanilla" UI), plugin-style architecture so new games are cheap to add.
 
 Decisions locked in:
 - **Pacing:** support both real-time (live) and async (play on your own time) games.
@@ -10,7 +10,7 @@ Decisions locked in:
 - **Hosting:** budget for paid hosting where it buys reliability; also support a local-run distribution mode for the frontend.
 - **Player count:** the platform supports 2–5 player rooms; the first games built are 2-player, group games (3–5) come once the platform is proven.
 - **Install paths:** support multiple ways to open the game — browser (hosted link, works on any device incl. mobile), a downloadable desktop app, and a shell/CLI install for power users — all joining the same room via the same link/code.
-- **Game categories:** each game carries tags (e.g. `couple-friendly`, `party`, `quick`) so the platform can surface the right games for the group/context, rather than the whole product being couple-only.
+- **Game categories:** each game carries tags (e.g. `duo`, `party`, `quick`) so the platform can surface the right games for the group/context — no category defines the product's identity.
 
 ---
 
@@ -18,13 +18,13 @@ Decisions locked in:
 
 No-accounts and streak-tracking pull in opposite directions — streaks need a stable identity, but we don't want login. Resolution:
 
-- On first visit, two people can generate a permanent **Duo Space** (a UUID-slug link, e.g. `yourapp.example/space/xk29fa`). Both bookmark it once. This is the persistent identity used for streaks, history, and async games — inherently a 2-person concept, and the natural home for couple-friendly games specifically.
+- On first visit, two people can generate a permanent **Duo Space** (a UUID-slug link, e.g. `yourapp.example/space/xk29fa`). Both bookmark it once. This is the persistent identity used for streaks, history, and async games — inherently a 2-person concept, the natural home for the `duo`-tagged games.
 - From inside a Duo Space, launching a **live game** (e.g. Mindmeld) creates a short-lived **room** with a join code for that session only — this is what powers the real-time socket layer.
 - Async games (e.g. Closer) write directly against the Duo Space id, no room needed — visit anytime, submit your answer, see results when both have answered.
 
 **Rooms are more general than Duo Spaces.** A room just needs a game (with its own min/max player count, 2–5) and a join code/link — it doesn't have to belong to a Duo Space. That's what lets group games (3–5 players, e.g. with friends) work the same way: create a room, share the code, people join, play — no persistent identity required unless the game wants one. Every join path — browser, desktop app, or CLI (§8) — ends at the same "enter a code / open a link" step, regardless of player count.
 
-This is what lets "no accounts," "daily streaks," and "group games" all coexist without the data model fighting itself, and without the platform being architecturally couple-specific — "Duo Space" is just one game category's home, not the whole product.
+This is what lets "no accounts," "daily streaks," and "group games" all coexist without the data model fighting itself — "Duo Space" is just one game category's home, not the whole product.
 
 ## 2. Tech stack
 
@@ -43,7 +43,7 @@ Monorepo via **pnpm workspaces** (simple, no need for Nx/Turborepo yet).
 
 The goal is "this feels like a crafted little world," not "this feels like a form." Concretely:
 
-- Define a distinct visual identity for the platform shell up front (custom palette, type pairing, motion language) that reads as playful/general-purpose — not romance-themed — since the platform hosts more than couple games. Individual games are free to have their own thematic skin layered on top (e.g. a warm, hand-drawn aesthetic specifically for a couple-friendly game like Closer) without that theme bleeding into the whole product.
+- Define a distinct visual identity for the platform shell up front (custom palette, type pairing, motion language) that reads as playful/general-purpose — never romance-themed. Individual games are free to have their own thematic skin layered on top (e.g. a warm, intimate aesthetic for a duo game like Closer) without that theme bleeding into the whole product.
 - Every key moment (match found, streak extended, game won) gets a deliberate animated payoff — not a plain toast.
 - Use React Three Fiber sparingly but purposefully: e.g. an ambient background scene on the home screen, or a 3D reveal moment inside a game, rather than 3D everywhere.
 - Sound as a first-class channel (subtle UI sounds, win/streak stings) — several flagship games are about closeness between two specific people, and audio does a lot of emotional work there that a generic app wouldn't bother with.
@@ -77,7 +77,7 @@ GameManifest {
   mode: 'realtime' | 'async'
   minPlayers: number   // e.g. 2
   maxPlayers: number   // e.g. 2 for Mindmeld/Closer, up to 5 for future group games
-  tags: string[]       // e.g. ['couple-friendly'], ['party'], ['quick'] — drives discovery/filtering in the lobby
+  tags: string[]       // e.g. ['duo'], ['party'], ['quick'] — drives discovery/filtering in the lobby
 }
 
 // server side
@@ -97,7 +97,7 @@ The platform core only knows about rooms, players, and "here's the active game's
 
 ## 6. Data model (Postgres)
 
-- `duo_spaces (id, slug, created_at, last_active_at)` — persistent 2-person home base, used by couple-friendly/streak games
+- `duo_spaces (id, slug, created_at, last_active_at)` — persistent 2-person home base, used by duo/streak games
 - `duo_players (id, duo_space_id, display_name, last_seen_at)` — the two people in a Duo Space, no password
 - `rooms (id, code, duo_space_id NULLABLE, game_id, min_players, max_players, status, created_at)` — short-lived, live-game only; `duo_space_id` is set only when launched from within a Duo Space, but a room can also stand alone (a group game with friends, for example)
 - `room_players (id, room_id, display_name, socket_id, joined_at)` — up to `max_players` per room; this is what makes 2–5 player rooms work uniformly, independent of the Duo Space concept
@@ -153,14 +153,14 @@ Duo Space creation/link, room creation/join by code, lobby UI with presence ("pa
 
 Design principle: originals inspired by real-life games people play, not digital ports of existing board/video games. These two are intentionally simple in *rules* (even if visually rich) — they exist to prove the plumbing, not to be the flagship experience. The bigger, more unique games (and whether a light connecting storyline makes sense, in the spirit of *It Takes Two* but much smaller) come after the platform works — see Phase 4.
 
-- **Real-time — "Mindmeld"** *(tags: couple-friendly, party, quick)*: inspired by the spontaneous "say the same word at the same time" game. A prompt appears for both players ("Name an animal"); each types a hidden answer against a timer; reveal simultaneously — match scores a point. Proves synced timers, simultaneous hidden input, reveal mechanics, and round/score state.
-- **Async — "Closer"** *(tags: couple-friendly)*: inspired by "We're Not Really Strangers" / the "36 Questions to Fall in Love" exercise. One new question a day (light "would you rather" to deeper prompts); each answers whenever free; once both have answered, answers are revealed to each other. Tracks a daily streak and doubles as a growing log of past answers. Proves the Duo Space + streak data model.
+- **Real-time — "Mindmeld"** *(tags: duo, party, quick)*: inspired by the spontaneous "say the same word at the same time" game. A prompt appears for both players ("Name an animal"); each types a hidden answer against a timer; reveal simultaneously — match scores a point. Proves synced timers, simultaneous hidden input, reveal mechanics, and round/score state.
+- **Async — "Closer"** *(tags: duo, deep)*: inspired by "We're Not Really Strangers" / the "36 Questions" exercise — written to work for any two people who want to know each other better. One new question a day (light "would you rather" to deeper prompts); each answers whenever free; once both have answered, answers are revealed to each other. Tracks a daily streak and doubles as a growing log of past answers. Proves the Duo Space + streak data model.
 
 **Phase 3 — Mobile polish**
 PWA manifest + service worker so "Add to Home Screen" feels app-like on iOS/Android without app store friction. Full responsive pass, performance check on mid-range phones given the heavier UI choices.
 
 **Phase 4 — Expand the library**
-Brainstorm and add more games — originals inspired by real-life activities, mixing couple-friendly and general-audience titles, with room to consider a light connecting storyline/theme across the couple-friendly ones (an *It Takes Two*-flavored idea, scaled down) — using the now-proven plugin pattern.
+Brainstorm and add more games — originals inspired by real-life activities, mixing duo and group-audience titles, with room to consider a light connecting storyline/theme across the duo ones (an *It Takes Two*-flavored idea, scaled down) — using the now-proven plugin pattern.
 
 **Phase 4.5 — Group games (3–5 players)**
 The data model and room/lobby UI are already built to handle this (§1, §6), so this is mostly game design + lobby UX work (showing 3-5 joined players, handling someone leaving mid-game, etc.) rather than a platform rebuild. First candidate: a group version of one of the real-time mechanics already proven in Phase 2.

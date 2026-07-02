@@ -22,7 +22,7 @@ export const MINDMELD_PROMPTS: string[] = [
   'Something people are afraid of',
   'A board game',
   'Something you would grab if the house was on fire',
-  'A famous couple',
+  'A famous duo',
   'Something round',
   'A word that sounds funny',
   'Something you say when you stub your toe',

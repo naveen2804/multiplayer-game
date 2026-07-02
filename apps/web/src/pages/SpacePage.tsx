@@ -147,7 +147,7 @@ export function SpacePage() {
       <NameDialog
         open={!identity && !fatal}
         title="Claim your seat"
-        subtitle="This space belongs to just the two of you — bookmark it."
+        subtitle="This space has two seats and belongs to whoever fills them — bookmark it."
         cta="I'm in"
         error={joinError}
         onSubmit={(name) => void join(name)}
@@ -167,14 +167,14 @@ export function SpacePage() {
             Closer
           </p>
           <h1 className="mt-2 font-display text-3xl font-semibold text-balance">
-            {today ? 'Today’s question' : 'One question a day, for the two of you'}
+            {today ? 'Today’s question' : 'One question a day, answered by both of you'}
           </h1>
           {space && partner === undefined && identity && (
             <button
               onClick={copyInvite}
               className="mt-3 cursor-pointer text-sm text-cream-dim underline-offset-4 transition-colors hover:text-cream hover:underline"
             >
-              {copied ? '✓ link copied — send it to them' : 'waiting for your person — tap to copy the invite link'}
+              {copied ? '✓ link copied — send it over' : 'the second seat is empty — tap to copy the invite link'}
             </button>
           )}
         </motion.div>
@@ -230,7 +230,7 @@ export function SpacePage() {
                       <p className="mt-2 text-sm text-cream-dim">
                         {today.partnerAnswered
                           ? 'Their answer is sealed — it opens the moment you answer.'
-                          : `Sealed until ${partner?.name ?? 'your person'} answers too.`}
+                          : `Sealed until ${partner?.name ?? 'the other player'} answers too.`}
                       </p>
                     </div>
                   )}

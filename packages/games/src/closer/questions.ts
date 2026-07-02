@@ -1,8 +1,9 @@
 /**
  * Closer's daily questions, ordered deliberately: the sequence starts light
  * and playful and gradually goes deeper — inspired by the "36 Questions"
- * arc. A Duo Space walks this list one question per day from the day the
- * space was created, then wraps around.
+ * arc. Written to work for any two people who want to know each other
+ * better — friends, partners, siblings. A Duo Space walks this list one
+ * question per day from the day the space was created, then wraps around.
  */
 export const CLOSER_QUESTIONS: string[] = [
   // — warm-up: light and silly —
@@ -32,7 +33,7 @@ export const CLOSER_QUESTIONS: string[] = [
   'When do you feel most loved?',
   'What is a dream you have shelved that you would pick back up if you could?',
   'What is the hardest thing you have ever had to do?',
-  'What do you hope our life looks like in five years?',
+  'What do you hope the two of us are doing in five years?',
   'What is something you have never properly thanked me for?',
   'What part of yourself are you still learning to accept?',
   'What would you do with your life if money were completely irrelevant?',
@@ -41,7 +42,7 @@ export const CLOSER_QUESTIONS: string[] = [
   // — the deep end —
   'What do you need more of from me right now?',
   'When was the last time you cried, and what was it about?',
-  'What is one thing you believe about love that most people get wrong?',
+  'What is one thing you believe about friendship or love that most people get wrong?',
   'If you could tell your younger self one thing, what would it be?',
   'What does "home" mean to you?',
   'What is something true about you that almost nobody knows?',

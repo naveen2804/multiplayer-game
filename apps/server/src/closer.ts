@@ -190,7 +190,7 @@ closerRouter.post('/spaces/:slug/closer/answer', h(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// Past days where both answered — the couple's growing archive.
+// Past days where both answered — the pair's growing archive.
 closerRouter.get('/spaces/:slug/closer/history', h(async (req, res) => {
   const membership = await findMembership(req.params.slug, String(req.query.playerId ?? ''));
   if (!membership) {
