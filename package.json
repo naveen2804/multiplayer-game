@@ -1,0 +1,17 @@
+{
+  "name": "parlor",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A multiplayer game platform for small groups (2-5 players). Working title: Parlor.",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @parlor/server --filter @parlor/web dev",
+    "dev:server": "pnpm --filter @parlor/server dev",
+    "dev:web": "pnpm --filter @parlor/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@11.9.0"
+}
